@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>MiMo Cosmos — AI Space Adventure Game</title>
+    <meta name="description" content="An AI-powered space adventure arcade game. Collect tokens, dodge enemies, and explore the neural cosmos with Xiaomi MiMo AI.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <!-- Stars background -->
+    <div class="stars-bg" id="starsBg"></div>
+
+    <!-- Main Menu Screen -->
+    <div class="screen active" id="menuScreen">
+        <div class="menu-container">
+            <div class="menu-logo">
+                <div class="logo-glow"></div>
+                <h1 class="game-title">
+                    <span class="title-mi">Mi</span><span class="title-mo">Mo</span>
+                    <br>
+                    <span class="title-cosmos">COSMOS</span>
+                </h1>
+                <p class="game-subtitle">AI-Powered Space Adventure</p>
+            </div>
+
+            <div class="menu-buttons">
+                <button class="menu-btn primary" onclick="Game.start()">
+                    <span class="btn-icon">🚀</span>
+                    <span class="btn-text">START MISSION</span>
+                </button>
+                <button class="menu-btn" onclick="showScreen('howtoScreen')">
+                    <span class="btn-icon">📖</span>
+                    <span class="btn-text">HOW TO PLAY</span>
+                </button>
+                <button class="menu-btn" onclick="showScreen('leaderboardScreen')">
+                    <span class="btn-icon">🏆</span>
+                    <span class="btn-text">LEADERBOARD</span>
+                </button>
+            </div>
+
+            <div class="menu-footer">
+                <p>Built for <a href="https://100t.xiaomimimo.com" target="_blank">Xiaomi MiMo 100T Program</a></p>
+                <div class="menu-badges">
+                    <span class="badge">Xiaomi MiMo</span>
+                    <span class="badge">100T Tokens</span>
+                    <span class="badge">AI-Powered</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How to Play Screen -->
+    <div class="screen" id="howtoScreen">
+        <div class="howto-container">
+            <h2>How to Play</h2>
+            <div class="howto-grid">
+                <div class="howto-card">
+                    <div class="howto-icon">🎮</div>
+                    <h3>Controls</h3>
+                    <p><strong>Arrow Keys / WASD</strong> — Move your ship</p>
+                    <p><strong>Space</strong> — Shoot laser</p>
+                    <p><strong>Touch</strong> — Drag to move, tap to shoot</p>
+                </div>
+                <div class="howto-card">
+                    <div class="howto-icon">🪙</div>
+                    <h3>Collect Tokens</h3>
+                    <p>Gather <strong>MiMo Tokens</strong> to increase your score. Gold tokens are worth more!</p>
+                    <p>Reach <strong>100T</strong> for the ultimate achievement.</p>
+                </div>
+                <div class="howto-card">
+                    <div class="howto-icon">👾</div>
+                    <h3>Defeat Enemies</h3>
+                    <p>Destroy <strong>Bug Ships</strong> and <strong>Error Drones</strong> that threaten the neural cosmos.</p>
+                    <p>Boss enemies appear every 5 waves!</p>
+                </div>
+                <div class="howto-card">
+                    <div class="howto-icon">⚡</div>
+                    <h3>Power-Ups</h3>
+                    <p><strong class="pu-pro">PRO</strong> — Triple shot + damage boost</p>
+                    <p><strong class="pu-flash">FLASH</strong> — Speed boost</p>
+                    <p><strong class="pu-shield">SHIELD</strong> — Temporary invincibility</p>
+                    <p><strong class="pu-tts">TTS</strong> — Screen-clearing shockwave</p>
+                </div>
+            </div>
+            <button class="menu-btn primary" onclick="showScreen('menuScreen')">
+                <span class="btn-icon">◀</span>
+                <span class="btn-text">BACK TO MENU</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Leaderboard Screen -->
+    <div class="screen" id="leaderboardScreen">
+        <div class="leaderboard-container">
+            <h2>🏆 Leaderboard</h2>
+            <div class="leaderboard-table" id="leaderboardTable">
+                <div class="lb-header">
+                    <span>Rank</span><span>Player</span><span>Score</span><span>Wave</span>
+                </div>
+                <!-- Populated by JS -->
+            </div>
+            <button class="menu-btn primary" onclick="showScreen('menuScreen')">
+                <span class="btn-icon">◀</span>
+                <span class="btn-text">BACK TO MENU</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="screen" id="gameScreen">
+        <!-- Game HUD -->
+        <div class="hud">
+            <div class="hud-left">
+                <div class="hud-score">
+                    <span class="hud-label">SCORE</span>
+                    <span class="hud-value" id="hudScore">0</span>
+                </div>
+                <div class="hud-tokens">
+                    <span class="hud-label">TOKENS</span>
+                    <span class="hud-value token-value" id="hudTokens">0</span>
+                </div>
+            </div>
+            <div class="hud-center">
+                <div class="hud-wave">
+                    <span class="hud-label">WAVE</span>
+                    <span class="hud-value" id="hudWave">1</span>
+                </div>
+            </div>
+            <div class="hud-right">
+                <div class="hud-lives">
+                    <span class="hud-label">LIVES</span>
+                    <span class="hud-value" id="hudLives">❤️❤️❤️</span>
+                </div>
+                <div class="hud-power">
+                    <span class="hud-label">POWER</span>
+                    <div class="power-bar">
+                        <div class="power-fill" id="hudPower"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Canvas -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- AI Companion -->
+        <div class="ai-companion" id="aiCompanion">
+            <div class="ai-avatar">🤖</div>
+            <div class="ai-bubble" id="aiBubble">
+                <span id="aiText">Initiating MiMo neural link...</span>
+            </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay hidden" id="pauseOverlay">
+            <div class="overlay-content">
+                <h2>⏸️ PAUSED</h2>
+                <button class="menu-btn primary" onclick="Game.resume()">
+                    <span class="btn-text">RESUME</span>
+                </button>
+                <button class="menu-btn" onclick="Game.quit()">
+                    <span class="btn-text">QUIT TO MENU</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Wave Announcement -->
+        <div class="wave-announce hidden" id="waveAnnounce">
+            <h2 id="waveAnnounceText">WAVE 1</h2>
+            <p id="waveAnnounceDesc">Incoming hostiles detected!</p>
+        </div>
+
+        <!-- Mobile Controls -->
+        <div class="mobile-controls" id="mobileControls">
+            <div class="mobile-joystick" id="joystickArea">
+                <div class="joystick-base">
+                    <div class="joystick-knob" id="joystickKnob"></div>
+                </div>
+            </div>
+            <button class="mobile-fire" id="fireBtn">🔫</button>
+        </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div class="screen" id="gameoverScreen">
+        <div class="gameover-container">
+            <h2 class="gameover-title">MISSION COMPLETE</h2>
+            <div class="gameover-stats">
+                <div class="go-stat">
+                    <span class="go-label">Final Score</span>
+                    <span class="go-value" id="goScore">0</span>
+                </div>
+                <div class="go-stat">
+                    <span class="go-label">Tokens Collected</span>
+                    <span class="go-value token-value" id="goTokens">0</span>
+                </div>
+                <div class="go-stat">
+                    <span class="go-label">Waves Survived</span>
+                    <span class="go-value" id="goWaves">0</span>
+                </div>
+                <div class="go-stat">
+                    <span class="go-label">Enemies Defeated</span>
+                    <span class="go-value" id="goEnemies">0</span>
+                </div>
+            </div>
+            <div class="go-name-input">
+                <label>Enter your callsign:</label>
+                <input type="text" id="playerName" placeholder="PILOT_001" maxlength="12">
+            </div>
+            <div class="go-ai-message">
+                <div class="ai-avatar">🤖</div>
+                <p id="goAiMessage">Excellent performance, Commander! Your neural sync rate was impressive.</p>
+            </div>
+            <div class="gameover-buttons">
+                <button class="menu-btn primary" onclick="Game.restart()">
+                    <span class="btn-icon">🔄</span>
+                    <span class="btn-text">PLAY AGAIN</span>
+                </button>
+                <button class="menu-btn" onclick="Game.saveAndQuit()">
+                    <span class="btn-icon">💾</span>
+                    <span class="btn-text">SAVE & MENU</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>
